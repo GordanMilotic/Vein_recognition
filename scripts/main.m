@@ -53,3 +53,4 @@ end
 fprintf('Testiranje modela\n');
 testAccuracy = model_testing(trainedModel, testImages, testLabels);
 fprintf('Tocnost modela na test skupu: %.2f %%\n', testAccuracy);
+
