@@ -63,4 +63,9 @@ end
 
 sgtitle(sprintf('Prvih %d pogresnih predikcija od ukupno %d', numberOfImagesToShow, wrongCount));
 
+wrongTable = table(actualLabels', predictedLabels', ...
+    'VariableNames', {'ActualLabel', 'PredictedLabel'});
+
+writetable(wrongTable, 'wrong_predictions.csv');
+
 end

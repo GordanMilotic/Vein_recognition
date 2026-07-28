@@ -1,4 +1,4 @@
-function confusion_matrix_analysis()
+function matrix_confusion_analysis()
 
 clc; close all;
 
@@ -18,10 +18,9 @@ testImages = allImages(testIndices);
 testLabels = allLabels(testIndices);
 
 totalNumberOfTestImages = length(testImages);
-
 predictedLabels = zeros(totalNumberOfTestImages, 1);
 
-fprintf('Izracun predikcija za matricu konfuzije...\n');
+fprintf('Izracun predikcija\n');
 
 for i = 1:totalNumberOfTestImages
 
@@ -38,9 +37,17 @@ for i = 1:totalNumberOfTestImages
 
 end
 
-figure;
-confusionchart(testLabels, predictedLabels);
+figure('Position', [50 50 1600 1000]);
 
-title('Matrica konfuzije za vein recognition model');
+confusionChart = confusionchart(testLabels, predictedLabels);
+
+confusionChart.Title = 'Matrica konfuzije';
+confusionChart.XLabel = 'Predikcija';
+confusionChart.YLabel = 'Stvarna klasa';
+confusionChart.FontSize = 8;
+
+saveas(gcf, 'confusion_matrix.png');
+
+fprintf('Matrica konfuzije spremljena kao confusion_matrix.png\n');
 
 end
