@@ -1,0 +1,9 @@
+SAZETAK
+Ukupan broj slika: 3816
+Ukupan broj osoba: 106
+Broj slika za trening: 2671
+Broj slika za testiranje: 1145
+Tocno prepoznatih test slika: 1073
+Pogresno prepoznatih test slika: 72
+Tocnost modela: 93.71 %
+=============================
