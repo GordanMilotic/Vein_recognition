@@ -18,17 +18,20 @@ trainIndices = shuffledIndices(1:numTrain);
 testIndices = shuffledIndices(numTrain+1:end);
 
 trainImages = allImages(trainIndices);
-% trainLabels = allLabels(trainIndices);
 
 testImages = allImages(testIndices);
 testLabels = allLabels(testIndices);
 
-testAccuracy = model_testing(trainedModel, testImages, testLabels);
-
 totalNumberOfTestImages = length(testImages);
-predictedLabels = zeros(totalNumberOfTestImages, 1);
 
-wrongCount = 0;
+firstImage = testImages{1};
+firstPreprocessedImage = image_preprocess(firstImage);
+firstImageFeatures = feature_extract(firstPreprocessedImage);
+featureLength = length(firstImageFeatures);
+
+testFeatureMatrix = zeros(totalNumberOfTestImages, featureLength);
+
+fprintf('Priprema feature matrice za sazetak rezultata...\n');
 
 for i = 1:totalNumberOfTestImages
 
@@ -37,15 +40,21 @@ for i = 1:totalNumberOfTestImages
     preprocessedImage = image_preprocess(originalImage);
     imageFeatures = feature_extract(preprocessedImage);
 
-    predictedLabels(i) = predict(trainedModel, imageFeatures);
+    testFeatureMatrix(i, :) = imageFeatures;
 
-    if predictedLabels(i) ~= testLabels(i)
-        wrongCount = wrongCount + 1;
+    if mod(i, 50) == 0 || i == totalNumberOfTestImages
+        fprintf('Obradeno %d/%d test slika\n', i, totalNumberOfTestImages);
     end
 
 end
 
+fprintf('Predikcija test skupa...\n');
+
+predictedLabels = predict(trainedModel, testFeatureMatrix);
+
+wrongCount = sum(predictedLabels ~= testLabels);
 correctCount = totalNumberOfTestImages - wrongCount;
+testAccuracy = (correctCount / totalNumberOfTestImages) * 100;
 
 fprintf('\nSAZETAK\n');
 fprintf('Ukupan broj slika: %d\n', numTotalImages);
@@ -56,5 +65,32 @@ fprintf('Tocno prepoznatih test slika: %d\n', correctCount);
 fprintf('Pogresno prepoznatih test slika: %d\n', wrongCount);
 fprintf('Tocnost modela: %.2f %%\n', testAccuracy);
 fprintf('=============================\n\n');
+
+resultsFolder = fullfile(pwd, 'results');
+
+if ~isfolder(resultsFolder)
+    mkdir(resultsFolder);
+end
+
+summaryFile = fullfile(resultsFolder, 'results_summary.txt');
+
+fileID = fopen(summaryFile, 'w');
+
+fprintf(fileID, 'SAZETAK\n');
+fprintf(fileID, 'Ukupan broj slika: %d\n', numTotalImages);
+fprintf(fileID, 'Ukupan broj osoba: %d\n', numTotalPersons);
+fprintf(fileID, 'Broj slika za trening: %d\n', length(trainImages));
+fprintf(fileID, 'Broj slika za testiranje: %d\n', length(testImages));
+fprintf(fileID, 'Tocno prepoznatih test slika: %d\n', correctCount);
+fprintf(fileID, 'Pogresno prepoznatih test slika: %d\n', wrongCount);
+fprintf(fileID, 'Tocnost modela: %.2f %%\n', testAccuracy);
+fprintf(fileID, '=============================\n');
+
+fclose(fileID);
+
+fprintf('Sazetak rezultata spremljen u results/results_summary.txt\n');
+
+matrix_confusion_analysis();
+wrong_prediction_analysis();
 
 end

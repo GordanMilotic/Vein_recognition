@@ -66,6 +66,14 @@ sgtitle(sprintf('Prvih %d pogresnih predikcija od ukupno %d', numberOfImagesToSh
 wrongTable = table(actualLabels', predictedLabels', ...
     'VariableNames', {'ActualLabel', 'PredictedLabel'});
 
-writetable(wrongTable, 'wrong_predictions.csv');
+resultsFolder = fullfile(pwd, 'results');
+
+if ~isfolder(resultsFolder)
+    mkdir(resultsFolder);
+end
+
+writetable(wrongTable, fullfile(resultsFolder, 'wrong_predictions.csv'));
+
+fprintf('Pogresne predikcije spremljene u results/wrong_predictions.csv\n');
 
 end

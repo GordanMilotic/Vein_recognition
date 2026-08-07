@@ -46,8 +46,14 @@ confusionChart.XLabel = 'Predikcija';
 confusionChart.YLabel = 'Stvarna klasa';
 confusionChart.FontSize = 8;
 
-saveas(gcf, 'confusion_matrix.png');
+resultsFolder = fullfile(pwd, 'results');
 
-fprintf('Matrica konfuzije spremljena kao confusion_matrix.png\n');
+if ~isfolder(resultsFolder)
+    mkdir(resultsFolder);
+end
+
+saveas(gcf, fullfile(resultsFolder, 'confusion_matrix.png'));
+
+fprintf('Matrica konfuzije spremljena u results/confusion_matrix.png\n');
 
 end
